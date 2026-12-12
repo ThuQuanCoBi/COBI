@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bài tập Bổ ngữ kết quả – Thư Quán CoBi</title>
+<meta name="claude:search" content="Bộ bài tập tiếng Trung HSK về bổ ngữ kết quả (完, 好, 到, 见, 懂, 会, 住, 对/错, 清楚, 干净, 坏, 饱) cho học viên. Gồm ba dạng: nối cụm từ với nghĩa, nối động từ với bổ ngữ, dịch Việt–Trung. Giao diện vàng nhạt, nâu và xanh navy theo phong cách thư quán.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&family=Noto+Serif+SC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --main:#FDFD96; --bg:#FEFDE8; --card1:#FBEBA6; --card2:#EBBF58;
+  --brown:#7a4a1e; --navy:#1b2a49; --red:#7d1f1f; --text:#2b2113;
+  --ok:#2f7d4a; --bad:#b3261e; --panel:#FFFCEB; --line:#a8773a;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1a1710; --panel:#262113; --card1:#4a3c18; --card2:#6b5420; --text:#f4eecb; --navy:#FDFD96; --red:#ffd7a0; --brown:#e6c27a; --line:#c9983f; --ok:#6fd08c; --bad:#ff8a80;
+}}
+:root[data-theme="dark"]{
+  --bg:#1a1710; --panel:#262113; --card1:#4a3c18; --card2:#6b5420; --text:#f4eecb; --navy:#FDFD96; --red:#ffd7a0; --brown:#e6c27a; --line:#c9983f; --ok:#6fd08c; --bad:#ff8a80;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Serif","Noto Serif SC",Georgia,serif;line-height:1.6}
+.zh{font-family:"Noto Serif SC","Songti SC",SimSun,serif;font-weight:900}
+header{background:var(--main);border-bottom:3px solid var(--brown);padding:28px 20px 22px;text-align:center}
+.brand{display:inline-flex;align-items:center;gap:12px;color:#1b2a49}
+.seal{width:52px;height:52px;border-radius:50%;border:2px solid var(--brown);background:#FFFCEB;display:grid;place-items:center;color:var(--red);font-size:26px}
+.brand b{font-size:1.15rem;letter-spacing:.02em}
+h1{margin:12px 0 4px;font-size:clamp(1.5rem,5vw,2.2rem);color:#1b2a49}
+header p{margin:0;color:#5a3a17}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.chips span{background:#FFFCEB;border:1px solid var(--brown);border-radius:8px;padding:2px 10px;color:var(--red);font-size:1.15rem}
+main{max-width:960px;margin:0 auto;padding:24px 16px 60px}
+section{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:22px 18px;margin-bottom:28px}
+h2{margin:0 0 4px;color:var(--navy);font-size:1.3rem}
+.hint{margin:0 0 16px;color:var(--brown);font-size:.95rem}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1.5px solid var(--brown);padding:8px 18px;font-weight:600}
+.primary{background:var(--navy);color:#FDFD96;border-color:var(--navy)}
+.ghost{background:var(--main);color:#3b2610}
+button:focus-visible,.item:focus-visible,.chip:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+.score{font-weight:700;color:var(--navy)}
+@media (prefers-color-scheme:dark){.primary{background:#FDFD96;color:#1b2a49}}
+/* ex1 */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
+.col{display:flex;flex-direction:column;gap:10px}
+.item{background:linear-gradient(135deg,var(--card1),var(--card2));border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;text-align:center;cursor:pointer;min-height:64px;display:flex;flex-direction:column;justify-content:center;transition:transform .12s}
+.item .zh{font-size:1.7rem;color:var(--red);line-height:1.2}
+.item small{color:var(--brown);font-weight:600}
+.item.vi{font-weight:600}
+.item.sel{outline:3px solid var(--navy);transform:scale(1.02)}
+.item.done{background:var(--ok);border-color:var(--ok);color:#fff;cursor:default}
+.item.done .zh,.item.done small{color:#fff}
+.item.err{animation:shake .35s;border-color:var(--bad);box-shadow:0 0 0 3px var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media (prefers-reduced-motion:reduce){.item,.item.err{animation:none;transition:none}}
+/* ex2 */
+.row{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;padding:12px 0;border-top:1px dashed var(--line)}
+.row:first-child{border-top:0}
+.verb{text-align:center;font-size:2rem;color:var(--red);line-height:1.1}
+.verb small{display:block;font-size:.8rem;color:var(--brown);font-family:"Noto Serif",serif;font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:linear-gradient(135deg,var(--card1),var(--card2));border:1.5px solid var(--line);border-radius:10px;padding:4px 14px;font-size:1.3rem;color:var(--red)}
+.chip small{font-size:.75rem;color:var(--brown);margin-left:4px;font-family:"Noto Serif",serif;font-weight:600}
+.chip.on{outline:3px solid var(--navy)}
+.chip.right{background:var(--ok);border-color:var(--ok);color:#fff;outline:0}
+.chip.wrong{background:var(--bad);border-color:var(--bad);color:#fff;outline:0}
+.chip.miss{outline:3px dashed var(--ok)}
+.chip.right small,.chip.wrong small{color:#fff}
+/* ex3 */
+.q{padding:14px 0;border-top:1px dashed var(--line)}
+.q:first-of-type{border-top:0}
+.q p{margin:0 0 8px;font-weight:600}
+.q textarea{width:100%;min-height:56px;font:inherit;font-size:1.15rem;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);resize:vertical}
+.ans{display:none;margin-top:8px;padding:8px 12px;border-left:4px solid var(--navy);background:var(--main);color:#2b2113;border-radius:6px}
+.ans.show{display:block}
+.ans .zh{font-size:1.35rem;color:var(--red)}
+.q button{margin-top:6px;padding:4px 14px;font-size:.9rem}
+@media (max-width:560px){.cols{gap:8px}.row{grid-template-columns:1fr}.verb{text-align:left}.item .zh{font-size:1.4rem}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="seal zh">书</div><b>Thư Quán CoBi</b></div>
+  <h1>Bài tập Bổ ngữ kết quả</h1>
+  <p>Lớp HSK · Luyện tập 12 bổ ngữ kết quả thường gặp</p>
+  <div class="chips zh"><span>完</span><span>好</span><span>到</span><span>见</span><span>懂</span><span>会</span><span>住</span><span>对/错</span><span>清楚</span><span>干净</span><span>坏</span><span>饱</span></div>
+</header>
+<main>
+
+<section id="s1">
+  <h2>Dạng 1 · Nối cụm từ với nghĩa tiếng Việt</h2>
+  <p class="hint">Chạm vào một cụm từ ở cột trái, rồi chạm vào nghĩa đúng ở cột phải.</p>
+  <div class="cols"><div class="col" id="l1"></div><div class="col" id="r1"></div></div>
+  <div class="bar"><button class="ghost" id="reset1">Làm lại</button><span class="score" id="sc1" aria-live="polite"></span></div>
+</section>
+
+<section id="s2">
+  <h2>Dạng 2 · Nối động từ với bổ ngữ kết quả</h2>
+  <p class="hint">Mỗi động từ có thể đi với nhiều bổ ngữ. Chọn tất cả bổ ngữ ghép được, rồi bấm “Kiểm tra”.</p>
+  <div id="rows2"></div>
+  <div class="bar"><button class="primary" id="chk2">Kiểm tra</button><button class="ghost" id="reset2">Làm lại</button><span class="score" id="sc2" aria-live="polite"></span></div>
+</section>
+
+<section id="s3">
+  <h2>Dạng 3 · Dịch Việt – Trung</h2>
+  <p class="hint">Viết câu tiếng Trung có dùng bổ ngữ kết quả, sau đó bấm “Xem đáp án” để đối chiếu.</p>
+  <div id="qs3"></div>
+</section>
+
+</main>
+<script>
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- Dạng 1 ---------- */
+const D1=[
+ ['看见','kànjiàn','nhìn thấy'],['做完','zuòwán','làm xong, làm hết'],['做好','zuòhǎo','làm xong, làm đâu vào đấy'],
+ ['找到','zhǎodào','tìm được, tìm thấy'],['学会','xuéhuì','học được, biết làm'],['听懂','tīngdǒng','nghe hiểu'],
+ ['记住','jìzhù','nhớ chắc'],['写对','xiěduì','viết đúng'],['写错','xiěcuò','viết sai'],
+ ['听清楚','tīng qīngchu','nghe rõ'],['洗干净','xǐ gānjìng','giặt/rửa sạch sẽ'],['弄坏','nònghuài','làm hỏng'],['吃饱','chībǎo','ăn no']
+];
+let sel1=null,right1=0,tries1=0;
+function build1(){
+  const L=document.getElementById('l1'),R=document.getElementById('r1');
+  L.innerHTML='';R.innerHTML='';sel1=null;right1=0;tries1=0;
+  document.getElementById('sc1').textContent='';
+  shuffle(D1.map((d,i)=>i)).forEach(i=>{
+    const b=document.createElement('div');b.className='item';b.tabIndex=0;b.setAttribute('role','button');b.dataset.i=i;b.dataset.side='l';
+    b.innerHTML='<span class="zh">'+D1[i][0]+'</span><small>'+D1[i][1]+'</small>';L.appendChild(b);
+  });
+  shuffle(D1.map((d,i)=>i)).forEach(i=>{
+    const b=document.createElement('div');b.className='item vi';b.tabIndex=0;b.setAttribute('role','button');b.dataset.i=i;b.dataset.side='r';
+    b.textContent=D1[i][2];R.appendChild(b);
+  });
+}
+function pick1(e){
+  const el=e.target.closest('.item');if(!el||el.classList.contains('done'))return;
+  if(el.dataset.side==='l'){
+    document.querySelectorAll('#l1 .item').forEach(x=>x.classList.remove('sel'));
+    el.classList.add('sel');sel1=el;return;
+  }
+  if(!sel1){return}
+  tries1++;
+  if(sel1.dataset.i===el.dataset.i){
+    sel1.classList.remove('sel');sel1.classList.add('done');el.classList.add('done');sel1=null;right1++;
+    if(right1===D1.length)document.getElementById('sc1').textContent='Hoàn thành! '+D1.length+'/'+D1.length+' cặp đúng, '+tries1+' lần nối.';
+    else document.getElementById('sc1').textContent='Đúng '+right1+'/'+D1.length+' cặp';
+  }else{
+    el.classList.add('err');setTimeout(()=>el.classList.remove('err'),400);
+  }
+}
+const l1=document.getElementById('l1'),r1=document.getElementById('r1');
+[l1,r1].forEach(c=>{c.addEventListener('click',pick1);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick1(e)}})});
+document.getElementById('reset1').onclick=build1;build1();
+
+/* ---------- Dạng 2 ---------- */
+const PY={'完':'wán','好':'hǎo','到':'dào','见':'jiàn','懂':'dǒng','会':'huì','住':'zhù','对':'duì','错':'cuò','清楚':'qīngchu','干净':'gānjìng','坏':'huài','饱':'bǎo'};
+const D2=[
+ ['看','kàn',['见','到','懂','完','饱','干净'],['见','到','懂','完']],
+ ['听','tīng',['见','懂','清楚','完','坏','饱'],['见','懂','清楚','完']],
+ ['吃','chī',['完','饱','坏','清楚','见','懂'],['完','饱','坏']],
+ ['洗','xǐ',['干净','完','好','坏','懂','见'],['干净','完','好','坏']],
+ ['写','xiě',['完','好','对','错','清楚','饱'],['完','好','对','错','清楚']],
+ ['学','xué',['会','完','好','懂','见','饱'],['会','完','好','懂']],
+ ['记','jì',['住','对','错','饱','干净','见'],['住','对','错']],
+ ['找','zhǎo',['到','对','错','饱','懂','干净'],['到','对','错']],
+ ['做','zuò',['完','好','对','错','到','饱'],['完','好','对','错','到']]
+];
+let checked2=false;
+function build2(){
+  checked2=false;document.getElementById('sc2').textContent='';
+  const box=document.getElementById('rows2');box.innerHTML='';
+  D2.forEach((d,ri)=>{
+    const r=document.createElement('div');r.className='row';
+    r.innerHTML='<div class="verb zh">'+d[0]+'<small>'+d[1]+'</small></div>';
+    const o=document.createElement('div');o.className='opts';
+    shuffle(d[2]).forEach(c=>{
+      const b=document.createElement('button');b.type='button';b.className='chip zh';b.dataset.c=c;b.setAttribute('aria-pressed','false');
+      b.innerHTML=c+'<small>'+PY[c]+'</small>';
+      b.onclick=()=>{if(checked2)return;const on=b.classList.toggle('on');b.setAttribute('aria-pressed',on)};
+      o.appendChild(b);
+    });
+    r.appendChild(o);box.appendChild(r);
+  });
+}
+document.getElementById('chk2').onclick=()=>{
+  if(checked2)return;checked2=true;let perfect=0;
+  document.querySelectorAll('#rows2 .row').forEach((r,i)=>{
+    const ans=D2[i][3];let ok=true;
+    r.querySelectorAll('.chip').forEach(c=>{
+      const should=ans.includes(c.dataset.c),on=c.classList.contains('on');
+      c.classList.remove('on');
+      if(on&&should)c.classList.add('right');
+      else if(on&&!should){c.classList.add('wrong');ok=false}
+      else if(!on&&should){c.classList.add('miss');ok=false}
+    });
+    if(ok)perfect++;
+  });
+  document.getElementById('sc2').textContent='Đúng hoàn toàn '+perfect+'/'+D2.length+' động từ (viền nét đứt = đáp án còn thiếu)';
+};
+document.getElementById('reset2').onclick=build2;build2();
+
+/* ---------- Dạng 3 ---------- */
+const D3=[
+ ['Tôi nhìn thấy anh ấy rồi.','我看见他了。','Wǒ kànjiàn tā le.'],
+ ['Bài tập bạn làm xong chưa?','作业你做完了吗？','Zuòyè nǐ zuòwán le ma?'],
+ ['Bữa sáng đã làm xong rồi.','早饭已经做好了。','Zǎofàn yǐjīng zuòhǎo le.'],
+ ['Tôi tìm được điện thoại rồi.','我找到手机了。','Wǒ zhǎodào shǒujī le.'],
+ ['Cô giáo nói gì tôi cũng nghe hiểu.','老师说的我都听懂了。','Lǎoshī shuō de wǒ dōu tīngdǒng le.'],
+ ['Em học được cách nấu ăn rồi.','我学会做饭了。','Wǒ xuéhuì zuòfàn le.'],
+ ['Số điện thoại này bạn nhớ chắc chưa?','这个电话号码你记住了吗？','Zhège diànhuà hàomǎ nǐ jìzhù le ma?'],
+ ['Bài này bạn làm đúng rồi.','这道题你做对了。','Zhè dào tí nǐ zuòduì le.'],
+ ['Chữ này bạn viết sai rồi.','这个字你写错了。','Zhège zì nǐ xiěcuò le.'],
+ ['Bạn nói rõ thêm một chút được không?','你说清楚一点儿，好吗？','Nǐ shuō qīngchu yìdiǎnr, hǎo ma?'],
+ ['Quần áo đã giặt sạch rồi.','衣服洗干净了。','Yīfu xǐ gānjìng le.'],
+ ['Em trai làm hỏng máy tính của tôi rồi.','弟弟弄坏了我的电脑。','Dìdi nònghuài le wǒ de diànnǎo.'],
+ ['Tôi ăn no rồi.','我吃饱了。','Wǒ chībǎo le.']
+];
+(function(){
+  const box=document.getElementById('qs3');
+  [4,6,11].map(k=>D3[k]).forEach((d,i)=>{
+    const q=document.createElement('div');q.className='q';
+    q.innerHTML='<p>'+(i+1)+'. '+d[0]+'</p><textarea rows="2" lang="zh" placeholder="Viết câu tiếng Trung tại đây…" aria-label="Câu trả lời '+(i+1)+'"></textarea>'+
+      '<button type="button" class="ghost">Xem đáp án</button><div class="ans"><span class="zh">'+d[1]+'</span><br><small>'+d[2]+'</small></div>';
+    const btn=q.querySelector('button'),ans=q.querySelector('.ans');
+    btn.onclick=()=>{const s=ans.classList.toggle('show');btn.textContent=s?'Ẩn đáp án':'Xem đáp án'};
+    box.appendChild(q);
+  });
+})();
+</script>
+</body>
+</html>
