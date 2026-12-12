@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Thư Quán CoBi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#FDFD96"><link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FDFD96;--paper:#FEFEC8;--ink:#3a2a1a;--mute:#7b6340;--line:#d6cf63;--navy:#1c3d6e;--earth:#8a5a33;--card:#F6F67E}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Serif",Georgia,serif;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:12px;padding:8px 16px;border-bottom:3px double var(--navy);background:var(--paper);height:62px}
+.seal{padding:0 12px;height:42px;background:var(--navy);color:#FDFD96;display:grid;place-items:center;border-radius:8px;font-weight:700;font-size:20px;transform:rotate(-3deg);flex:none;box-shadow:inset 0 0 0 3px var(--navy),inset 0 0 0 4.5px #FDFD96}
+h1{margin:0;font-size:24px;letter-spacing:.1em;white-space:nowrap}h1 small{display:block;font-size:11px;letter-spacing:.3em;color:var(--mute);font-weight:400}
+#q{flex:1;min-width:100px;max-width:380px;margin-left:auto;padding:8px 16px;border:1.5px solid var(--line);border-radius:30px;background:var(--bg);outline:none}
+#q:focus{border-color:var(--navy)}
+.btn{border:1.5px solid var(--line);background:var(--card);padding:6px 12px;border-radius:8px;cursor:pointer;min-height:42px}
+.btn:active{background:var(--line)}.btn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--earth);padding:0;cursor:pointer;flex:none}.sw.on{outline:3px solid var(--navy);outline-offset:2px}
+#app{display:grid;grid-template-columns:250px 1fr;height:calc(100% - 62px)}
+aside{border-right:1px solid var(--line);overflow:auto;padding:10px}
+.item{padding:8px 10px;border-radius:8px;cursor:pointer;border-left:4px solid transparent;margin:4px 0}.item.on{background:var(--card);border-left-color:var(--navy)}
+.item b,.item span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item span{font-size:13px;color:var(--mute)}
+section{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--paper)}
+#tb,#ab{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--line)}
+#ab:empty{display:none}.hint{font-size:13px;color:var(--mute)}
+#tt{flex:1;min-width:130px;border:0;border-bottom:2px solid var(--navy);background:transparent;font-size:19px;font-weight:700;padding:4px;outline:none}
+#wrap{flex:1;overflow:auto;padding:12px;background:var(--bg)}
+#sheet{position:relative;max-width:1100px;margin:0 auto;box-shadow:0 2px 14px #0003}
+#cv{width:100%;height:auto;display:block;touch-action:none;background:#FFFFF0}
+#ed{position:absolute;display:none;z-index:5;border:2px solid var(--navy);background:#fff;font-size:18px;resize:none;padding:4px;border-radius:4px}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:30px;opacity:0;transition:.3s;pointer-events:none;z-index:9;max-width:90%}#toast.on{opacity:1}
+#menu{display:none}
+@media(max-width:820px){#app{grid-template-columns:1fr}aside{display:none}aside.open{display:block}#menu{display:inline-block}h1 small{display:none}}
+</style>
+</head>
+<body>
+<header><button class="btn" id="menu">☰</button><div class="seal">CoBi</div><h1>Thư Quán CoBi<small>SỔ TAY HỌC VIỆC</small></h1>
+<input id="q" type="search" placeholder="Tìm trong sổ…"><button class="btn" id="st" title="Cài đặt chuyển chữ">⚙</button><button class="btn" id="bk">Sao lưu</button><button class="btn" id="rs">Khôi phục</button></header>
+<div id="app">
+<aside id="side"><button class="btn on" id="new" style="width:100%">＋ Trang mới</button><div id="list"></div></aside>
+<section>
+<div id="tb"><input id="tt" placeholder="Tên trang…">
+<button class="btn" data-t="pen">✒ Bút</button><button class="btn" data-t="hl">🖍 Dạ quang</button><button class="btn" data-t="erase">⌫ Tẩy nét</button><button class="btn" data-t="sel">✥ Chọn</button><button class="btn" data-t="tbl">▦ Bảng</button><button class="btn" id="im">🖼 Hình</button>
+<span id="sws" style="display:flex;gap:6px;align-items:center"></span>
+<button class="btn" id="un">↶</button><button class="btn" id="fg">Ngón tay: cuộn</button><button class="btn" id="ex">＋ Trang</button><button class="btn" id="dn">Xoá trang</button></div>
+<div id="ab"></div>
+<div id="wrap"><div id="sheet"><canvas id="cv"></canvas><textarea id="ed"></textarea></div></div>
+</section></div>
+<input type="file" id="fimg" accept="image/*" hidden><input type="file" id="fjson" accept=".json" hidden><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),W=1400,uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const rp=r=>new Promise((a,b)=>{r.onsuccess=()=>a(r.result);r.onerror=()=>b(r.error)});
+let db=null,notes=[],cur=null,tool='pen',col='#1d1610',hlc='#FFEB3B',sel=[],undo=[],drag=null,finger='cuộn',st,it;
+const cv=$('#cv'),x=cv.getContext('2d'),wrap=$('#wrap'),IM=new WeakMap(),ed=$('#ed');
+const PENS=['#1d1610','#1c3d6e','#8a5a33','#2e7d32','#6a3d9a'],HLS=['#FFEB3B','#FF8AC0','#7CFC7C','#7FD1FF'];
+const store=m=>db.transaction('notes',m).objectStore('notes');
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2800)}
+async function init(){
+ try{db=await new Promise((a,b)=>{const r=indexedDB.open('thuquan-cobi-v2',1);r.onupgradeneeded=()=>r.result.createObjectStore('notes',{keyPath:'id'});r.onsuccess=()=>a(r.result);r.onerror=()=>b(r.error)});
+  notes=await rp(store('readonly').getAll());try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
+ catch(e){db=null;toast('Trình duyệt không cho lưu lâu dài — hãy Sao lưu thường xuyên')}
+ notes.sort((a,b)=>b.t-a.t);if(!notes.length)addNote(true);
+ const sw=$('#sws');PENS.forEach(c=>mkSw(sw,c,'c'));HLS.forEach(c=>mkSw(sw,c,'h'));
+ open(notes[0]);try{await document.fonts.ready}catch(e){}draw();
+}
+function mkSw(p,c,k){const b=document.createElement('button');b.className='sw';b.style.background=c;b.dataset[k]=c;b.onclick=()=>{if(k==='c'){col=c;tool='pen'}else{hlc=c;tool='hl'}sync()};p.appendChild(b)}
+function sync(){document.querySelectorAll('[data-t]').forEach(e=>e.classList.toggle('on',e.dataset.t===tool));
+ document.querySelectorAll('.sw').forEach(e=>e.classList.toggle('on',!!((e.dataset.c&&tool==='pen'&&e.dataset.c===col)||(e.dataset.h&&tool==='hl'&&e.dataset.h===hlc))));
+ if(tool!=='sel'){sel=[];draw()}bar()}
+function addNote(q){const n={id:uid(),title:'',t:Date.now(),h:2000,o:[],idx:''};notes.unshift(n);if(!q){persist(n);open(n);$('#side').classList.remove('open')}return n}
+function persist(n){n.t=Date.now();if(db)try{store('readwrite').put(n)}catch(e){toast('Chưa lưu được, hãy thử Sao lưu')}}
+function touch(){clearTimeout(st);st=setTimeout(()=>{persist(cur);list()},600);clearTimeout(it);it=setTimeout(indexInk,7000)}
+function open(n){cur=n;sel=[];undo=[];$('#tt').value=n.title;cv.width=W;cv.height=n.h;list();sync();draw()}
+const plain=n=>(n.title+' '+(n.idx||'')+' '+n.o.map(o=>o.k==='t'?o.s:o.k==='b'?o.d.flat().join(' '):'').join(' ')).toLowerCase();
+function list(){const q=$('#q').value.trim().toLowerCase(),L=$('#list');L.innerHTML='';
+ notes.slice().sort((a,b)=>b.t-a.t).filter(n=>!q||plain(n).includes(q)).forEach(n=>{const d=document.createElement('div');d.className='item'+(n===cur?' on':'');
+  const tx=n.o.filter(o=>o.k==='t').map(o=>o.s).join(' ')||n.idx||'';d.innerHTML='<b></b><span></span>';d.firstChild.textContent=n.title||'Trang chưa đặt tên';d.lastChild.textContent=tx.trim().slice(0,50)||new Date(n.t).toLocaleDateString('vi-VN');
+  d.onclick=()=>{open(n);$('#side').classList.remove('open')};L.appendChild(d)});
+ if(!L.children.length)L.innerHTML='<p class="hint" style="padding:8px">Không thấy gì khớp.</p>'}
+/* ---- hình học ---- */
+const fnt=o=>`${o.fs}px "Noto Serif",Georgia,serif`,sum=a=>a.reduce((p,q)=>p+q,0);
+const norm=(a,b)=>({x:Math.min(a[0],b[0]),y:Math.min(a[1],b[1]),w:Math.abs(a[0]-b[0]),h:Math.abs(a[1]-b[1])});
+const inb=(b,p)=>p[0]>=b.x&&p[0]<=b.x+b.w&&p[1]>=b.y&&p[1]<=b.y+b.h,mid=b=>[b.x+b.w/2,b.y+b.h/2];
+function bb(o){
+ if(o.k==='s'){let a=1e9,b=1e9,c=-1e9,d=-1e9;o.p.forEach(q=>{a=Math.min(a,q[0]);c=Math.max(c,q[0]);b=Math.min(b,q[1]);d=Math.max(d,q[1])});return{x:a-o.w/2,y:b-o.w/2,w:c-a+o.w,h:d-b+o.w}}
+ if(o.k==='t'){x.font=fnt(o);const L=o.s.split('\n');return{x:o.x,y:o.y,w:Math.max(40,...L.map(l=>x.measureText(l).width)),h:L.length*o.fs*1.5}}
+ if(o.k==='i')return{x:o.x,y:o.y,w:o.w,h:o.h};
+ return{x:o.x,y:o.y,w:sum(o.cw),h:sum(o.rh)}}
+function ub(l){const B=l.map(bb),a=Math.min(...B.map(b=>b.x)),b=Math.min(...B.map(b=>b.y));return{x:a,y:b,w:Math.max(...B.map(b=>b.x+b.w))-a,h:Math.max(...B.map(b=>b.y+b.h))-b}}
+function hit(p){const O=cur.o;for(let i=O.length-1;i>=0;i--){const o=O[i];if(o.hid)continue;if(o.k==='s'){if(o.p.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<18))return o}else if(inb(bb(o),p))return o}}
+function cellAt(t,p){let X=t.x,c=-1,r=-1,Y=t.y;t.cw.forEach((w,i)=>{if(p[0]>=X&&p[0]<X+w)c=i;X+=w});t.rh.forEach((h,i)=>{if(p[1]>=Y&&p[1]<Y+h)r=i;Y+=h});return[r,c]}
+function cellBox(t,r,c){return{x:t.x+sum(t.cw.slice(0,c)),y:t.y+sum(t.rh.slice(0,r)),w:t.cw[c],h:t.rh[r]}}
+/* ---- công thức ---- */
+const COL=n=>{let t='';n++;while(n){t=String.fromCharCode(65+(n-1)%26)+t;n=Math.floor((n-1)/26)}return t};
+const CI=t=>t.split('').reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0)-1,nv=v=>{const n=parseFloat(v);return isNaN(n)?0:n};
+function val(b,r,c,stk){const raw=String((b.d[r]||[])[c]||'').trim();if(raw[0]!=='=')return raw;const k=r+','+c;if(stk.has(k))throw new Error('vòng');stk.add(k);try{return evalF(b,raw.slice(1),stk)}finally{stk.delete(k)}}
+function evalF(b,f,stk){
+ let e=f.toUpperCase().replace(/\s+/g,'');
+ e=e.replace(/([A-Z]+)(\d*):([A-Z]+)(\d*)/g,(m,a,r1,c2,r2)=>`R(${CI(a)},${r1?r1-1:0},${CI(c2)},${r2?r2-1:b.d.length-1})`);
+ e=e.replace(/\b([A-Z]+)(\d+)\b/g,(m,a,r)=>`C(${CI(a)},${r-1})`).replace(/\^/g,'**');
+ if(!/^[\d+\-*/().,\s]*$/.test(e.replace(/\b(SUM|AVG|AVERAGE|MIN|MAX|COUNT|ROUND|ABS|R|C)\(/g,'(').replace(/\*\*/g,'*')))throw new Error('cú pháp');
+ const fl=a=>a.flat(2),C=(c,r)=>nv(val(b,r,c,stk));
+ const R=(c1,r1,c2,r2)=>{const o=[];for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++){if(stk.has(r+','+c))continue;const v=val(b,r,c,stk);if(v!==''&&!isNaN(parseFloat(v)))o.push(parseFloat(v))}return o};
+ const SUM=(...a)=>sum(fl(a)),COUNT=(...a)=>fl(a).length,AVG=(...a)=>SUM(...a)/COUNT(...a);
+ return new Function('SUM','AVG','AVERAGE','MIN','MAX','COUNT','ROUND','ABS','R','C','return ('+e+')')(SUM,AVG,AVG,(...a)=>Math.min(...fl(a)),(...a)=>Math.max(...fl(a)),COUNT,(v,n=0)=>Math.round(v*10**n)/10**n,Math.abs,R,C)}
+/* ---- vẽ ---- */
+function drawStroke(s,g=x){g.save();g.globalAlpha=s.hl?.4:1;g.strokeStyle=s.c;g.lineWidth=s.w;g.lineCap=s.hl?'butt':'round';g.lineJoin='round';g.beginPath();s.p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));if(s.p.length===1)g.lineTo(s.p[0][0]+.1,s.p[0][1]);g.stroke();g.restore()}
+function drawTbl(t){x.save();let Y=t.y;x.lineWidth=2;x.strokeStyle='#1c3d6e';x.textBaseline='middle';
+ t.d.forEach((row,r)=>{let X=t.x;row.forEach((v,c)=>{const w=t.cw[c],h=t.rh[r];x.fillStyle='#ffffffaa';x.fillRect(X,Y,w,h);x.strokeRect(X,Y,w,h);
+  const raw=String(v||''),f=raw.trim()[0]==='=';let s=raw;if(f){try{const n=val(t,r,c,new Set());s=typeof n==='number'&&isFinite(n)?String(Math.round(n*1e6)/1e6):'#LỖI'}catch(e){s='#LỖI'}}
+  x.font='24px "Noto Serif",Georgia,serif';x.fillStyle=f?'#1c3d6e':'#3a2a1a';x.fillText(s,X+8,Y+h/2,w-14);
+  if(r===0){x.font='13px sans-serif';x.fillStyle='#7b6340';x.fillText(COL(c),X+w/2-4,t.y-9)}X+=w});
+  x.font='13px sans-serif';x.fillStyle='#7b6340';x.fillText(r+1,t.x-16,Y+t.rh[r]/2);Y+=t.rh[r]});x.restore()}
+function draw(){
+ if(!cur)return;x.clearRect(0,0,W,cur.h);x.fillStyle='#FFFFF0';x.fillRect(0,0,W,cur.h);x.strokeStyle='#d5dcee';x.lineWidth=1;
+ for(let y=70;y<cur.h;y+=56){x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke()}
+ const O=cur.o;O.forEach(o=>{if(o.k==='i'){let m=IM.get(o);if(!m){m=new Image();m.onload=draw;m.src=o.src;IM.set(o,m)}if(m.complete&&m.naturalWidth)x.drawImage(m,o.x,o.y,o.w,o.h)}});
+ O.forEach(o=>o.k==='b'&&drawTbl(o));
+ O.forEach(o=>{if(o.k==='t'){x.save();x.font=fnt(o);x.fillStyle='#2b2018';x.textBaseline='top';o.s.split('\n').forEach((l,i)=>x.fillText(l,o.x,o.y+i*o.fs*1.5));x.restore()}});
+ O.forEach(o=>o.k==='s'&&o.hl&&!o.hid&&drawStroke(o));O.forEach(o=>o.k==='s'&&!o.hl&&!o.hid&&drawStroke(o));
+ x.save();x.setLineDash([10,6]);x.lineWidth=2;x.strokeStyle='#1c3d6e';
+ if(sel.length){const b=ub(sel);x.strokeRect(b.x-6,b.y-6,b.w+12,b.h+12)}
+ if(drag&&(drag.m==='r'||drag.m==='t')){const r=norm(drag.a,drag.b);x.strokeRect(r.x,r.y,r.w,r.h)}x.restore()}
+/* ---- bút ---- */
+const pt=e=>{const r=cv.getBoundingClientRect(),k=W/r.width;return[(e.clientX-r.left)*k,(e.clientY-r.top)*k]};
+const mv=(o,dx,dy)=>{if(o.k==='s')o.p.forEach(q=>{q[0]+=dx;q[1]+=dy});else{o.x+=dx;o.y+=dy}};
+function erase(p){const r=cur.o.filter(o=>o.k==='s'&&!o.hid&&o.p.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<24));if(r.length){cur.o=cur.o.filter(o=>!r.includes(o));drag.r.push(...r);draw()}}
+cv.onpointerdown=e=>{
+ e.preventDefault();ed.blur();cv.setPointerCapture(e.pointerId);
+ if(e.pointerType==='touch'&&finger==='cuộn'){drag={m:'sc',y:e.clientY};return}
+ const p=pt(e);
+ if(tool==='pen'||tool==='hl'){const s={k:'s',c:tool==='hl'?hlc:col,hl:tool==='hl',w:tool==='hl'?28:3,p:[p]};cur.o.push(s);drag={m:'d',s,sum:e.pressure||.5}}
+ else if(tool==='erase'){drag={m:'e',r:[]};erase(p)}
+ else if(tool==='tbl')drag={m:'t',a:p,b:p};
+ else if(sel.length&&inb(ub(sel),p)){const g=new Set(sel.map(o=>o.g).filter(Boolean));drag={m:'mv',l:p,dx:0,dy:0,set:cur.o.filter(o=>sel.includes(o)||(o.hid&&g.has(o.g)))}}
+ else drag={m:'r',a:p,b:p}};
+cv.onpointermove=e=>{if(!drag)return;const d=drag;
+ if(d.m==='sc'){wrap.scrollTop-=e.clientY-d.y;d.y=e.clientY;return}
+ const p=pt(e);
+ if(d.m==='d'){const s=d.s,q=s.p[s.p.length-1];s.p.push(p);d.sum+=e.pressure||.5;
+  if(p[1]>cur.h-150){cur.h+=1000;cv.height=cur.h;draw()}
+  else if(s.hl)draw();else{s.w=2+2.4*d.sum/s.p.length;x.save();x.strokeStyle=s.c;x.lineWidth=s.w;x.lineCap='round';x.beginPath();x.moveTo(q[0],q[1]);x.lineTo(p[0],p[1]);x.stroke();x.restore()}}
+ else if(d.m==='e')erase(p);
+ else if(d.m==='mv'){const dx=p[0]-d.l[0],dy=p[1]-d.l[1];d.l=p;d.dx+=dx;d.dy+=dy;d.set.forEach(o=>mv(o,dx,dy));draw()}
+ else{d.b=p;draw()}};
+cv.onpointerup=cv.onpointercancel=e=>{const d=drag;drag=null;if(!d||d.m==='sc')return;
+ if(d.m==='d'){const s=d.s;undo.push(()=>{cur.o=cur.o.filter(o=>o!==s)})}
+ else if(d.m==='e'&&d.r.length){const r=d.r;undo.push(()=>cur.o.push(...r))}
+ else if(d.m==='mv'){if(d.dx||d.dy)undo.push(()=>d.set.forEach(o=>mv(o,-d.dx,-d.dy)));else if(sel.length===1&&sel[0].k==='b'){cellEdit(sel[0],pt(e));return}}
+ else if(d.m==='t'){const R=norm(d.a,d.b),w=Math.max(R.w,360),h=Math.max(R.h,208),t={k:'b',x:R.x,y:R.y,cw:[w/3,w/3,w/3],rh:[0,0,0,0].map(()=>h/4),d:Array.from({length:4},()=>['','','']),rd:[]};cur.o.push(t);undo.push(()=>{cur.o=cur.o.filter(o=>o!==t)});tool='sel';sel=[t];sync()}
+ else if(d.m==='r'){const R=norm(d.a,d.b);if(R.w<10&&R.h<10){const o=hit(d.b);if(o&&o.k==='b'){sel=[o];draw();bar();cellEdit(o,d.b);return}sel=o?[o]:[]}else sel=cur.o.filter(o=>!o.hid&&inb(R,mid(bb(o))))}
+ draw();bar();touch()};
+/* ---- sửa chữ / ô ---- */
+function edit(b,v,ml,cb){const k=cv.clientWidth/W;Object.assign(ed.style,{display:'block',left:b.x*k+'px',top:b.y*k+'px',width:Math.max(b.w,180)*k+'px',height:Math.max(b.h,50)*k+'px'});ed.value=v;ed.placeholder='';ed.dataset.ml=ml?1:'';setTimeout(()=>ed.focus(),30);
+ ed.onblur=()=>{ed.style.display='none';ed.onblur=null;cb(ed.value);draw();bar();touch()}}
+ed.onkeydown=e=>{if(e.key==='Enter'&&!ed.dataset.ml){e.preventDefault();ed.blur()}};
+function cellEdit(t,p){const[r,c]=cellAt(t,p);if(r<0||c<0)return;edit(cellBox(t,r,c),t.d[r][c]||'',false,v=>{t.d[r][c]=v});ed.placeholder='Số, chữ, hoặc công thức: =A1+B1'}
+/* ---- nhận dạng chữ viết tay (Google Input Tools) ---- */
+async function hw(S){let t=0;const ink=S.map(s=>{const X=[],Y=[],T=[];s.p.forEach(q=>{X.push(Math.round(q[0]));Y.push(Math.round(q[1]));T.push(t+=12)});t+=200;return[X,Y,T]});
+ const r=await fetch('https://inputtools.google.com/request?itc=vi-t-i0-handwrit&app=mobilesearch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({options:'enable_pre_space',requests:[{writing_guide:{writing_area_width:W,writing_area_height:140},ink,language:'vi'}]})});
+ const j=await r.json();if(j[0]!=='SUCCESS')throw new Error('fail');return j[1][0][1][0]}
+function lines(S){const info=S.map((s,i)=>{const ys=s.p.map(q=>q[1]);return{s,i,cy:(Math.min(...ys)+Math.max(...ys))/2}}).sort((a,b)=>a.cy-b.cy),L=[];
+ info.forEach(o=>{const l=L[L.length-1];if(l&&Math.abs(o.cy-l.cy)<55){l.a.push(o);l.cy=l.a.reduce((t,q)=>t+q.cy,0)/l.a.length}else L.push({cy:o.cy,a:[o]})});
+ return L.map(l=>l.a.sort((a,b)=>a.i-b.i).map(o=>o.s))}
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){return''}};
+function snap(S,tb){const b=ub(tb?S.concat([tb]):S),pad=24,k=Math.min(1.6,1800/(b.w+2*pad)),c=document.createElement('canvas');c.width=(b.w+2*pad)*k;c.height=(b.h+2*pad)*k;const g=c.getContext('2d');
+ g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.scale(k,k);g.translate(pad-b.x,pad-b.y);
+ if(tb){g.strokeStyle='#888';g.lineWidth=2;tb.d.forEach((r,i)=>r.forEach((v,j)=>{const q=cellBox(tb,i,j);g.strokeRect(q.x,q.y,q.w,q.h)}))}
+ S.forEach(s=>drawStroke({...s,c:'#000',hl:false},g));return c.toDataURL('image/png').split(',')[1]}
+async function claudeText(img,prompt){const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':LS('cobiKey'),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+ body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:1500,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/png',data:img}},{type:'text',text:prompt}]}]})});
+ const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||'api');return j.content.map(c=>c.text||'').join('').trim()}
+const GP=()=>'Đây là ảnh ghi chép tay của một người đang đi học việc (tiếng Việt, có nhiều chữ viết tắt, ký hiệu, số). Hãy chép lại CHÍNH XÁC những gì được viết, giữ nguyên xuống dòng và gạch đầu dòng. Giữ nguyên chữ viết tắt như người viết, đừng tự mở rộng thành từ đầy đủ. Đặt dấu tiếng Việt đúng. Chữ nào khó đọc thì đoán theo ngữ cảnh.'+(LS('cobiGloss')?' Danh sách viết tắt của người viết (chỉ để hiểu nghĩa, vẫn chép nguyên như viết): '+LS('cobiGloss')+'.':'')+' Chỉ trả về văn bản, không giải thích.';
+async function readInk(S,free){if(LS('cobiKey')&&!free)return claudeText(snap(S),GP());const o=[];for(const l of lines(S))o.push(await hw(l));return o.join('\n')}
+async function run(btn,f){btn.textContent='Đang đọc…';btn.disabled=true;try{await f()}catch(e){toast('Chưa đọc được — kiểm tra mạng rồi thử lại, hoặc sửa tay')}draw();bar();touch()}
+async function convert(btn){const S=sel.filter(o=>o.k==='s'&&!o.hl&&!o.hid);
+ await run(btn,async()=>{const txt=(await readInk(S)).trim();if(!txt)throw 0;const g=uid(),b=ub(S),n=txt.split('\n').length,t={k:'t',x:b.x,y:b.y,s:txt,g,fs:Math.max(22,Math.min(40,Math.round(b.h/n/1.7)))};
+  S.forEach(s=>{s.hid=1;s.g=g});cur.o.push(t);sel=[t];undo.push(()=>{cur.o=cur.o.filter(o=>o!==t);S.forEach(s=>{s.hid=0})})})}
+async function readTbl(t,btn){await run(btn,async()=>{const b=bb(t),M={};
+ cur.o.filter(o=>o.k==='s'&&!o.hl&&!o.hid&&inb(b,mid(bb(o)))).forEach(s=>{const[r,c]=cellAt(t,mid(bb(s)));if(r>=0&&c>=0)(M[r+','+c]=M[r+','+c]||[]).push(s)});
+ const ks=Object.keys(M);if(!ks.length)throw 0;t.g=t.g||uid();t.rd=t.rd||[];
+ if(LS('cobiKey')){const R=t.d.length,Cn=t.d[0].length,A=JSON.parse((await claudeText(snap(ks.flatMap(k=>M[k]),t),'Ảnh là một bảng viết tay gồm '+R+' hàng và '+Cn+' cột (hàng đầu ở trên, cột đầu bên trái). Hãy đọc từng ô và trả về DUY NHẤT một mảng JSON hai chiều gồm '+R+' mảng, mỗi mảng '+Cn+' chuỗi (ô trống là ""). Số thập phân dùng dấu chấm. Chữ viết tắt giữ nguyên như viết.'+(LS('cobiGloss')?' Viết tắt thường gặp: '+LS('cobiGloss')+'.':''))).match(/\[[\s\S]*\]/)[0]);
+  ks.forEach(k=>{const[r,c]=k.split(',').map(Number),v=A[r]&&A[r][c];if(v!==undefined&&String(v)!==''){t.d[r][c]=String(v);t.rd.push(k);M[k].forEach(z=>{z.hid=1;z.g=t.g})}});return}
+ for(let i=0;i<ks.length;i+=5)await Promise.all(ks.slice(i,i+5).map(async k=>{const[r,c]=k.split(',').map(Number);t.d[r][c]=(await readInk(M[k])).replace(/\n/g,' ');t.rd.push(k);M[k].forEach(s=>{s.hid=1;s.g=t.g})}))})}
+async function indexInk(){const n=cur;if(!n)return;const S=n.o.filter(o=>o.k==='s'&&!o.hl&&!o.hid&&!o.ix);if(!S.length)return;try{const t=await readInk(S,1);S.forEach(s=>{s.ix=1});n.idx=((n.idx||'')+' '+t).trim();persist(n)}catch(e){}}
+/* ---- thanh thao tác ---- */
+function bar(){const a=$('#ab');a.innerHTML='';const B=(l,f)=>{const k=document.createElement('button');k.className='btn';k.textContent=l;k.onclick=()=>f(k);a.appendChild(k)},C=f=>()=>{f();draw();bar();touch()};
+ if(!sel.length){if(tool==='sel')a.innerHTML='<span class="hint">Chạm để chọn · kéo khoanh vùng để chọn nhiều nét · kéo vào vùng đã chọn để di chuyển · chạm lần 2 vào bảng để gõ ô</span>';else if(tool==='tbl')a.innerHTML='<span class="hint">Kéo một khung trên trang để vẽ bảng, rồi viết thẳng vào ô bằng bút</span>';return}
+ const o=sel.length===1?sel[0]:null;
+ if(sel.some(s=>s.k==='s'&&!s.hl&&!s.hid))B('✨ Chuyển thành chữ',convert);
+ if(o&&o.k==='t'){B('✎ Sửa chữ',()=>edit(bb(o),o.s,true,v=>{o.s=v}));B('A＋',C(()=>{o.fs+=4}));B('A−',C(()=>{o.fs=Math.max(14,o.fs-4)}));
+  if(o.g)B('↩ Trả nét gốc',C(()=>{cur.o=cur.o.filter(z=>z!==o);cur.o.forEach(s=>{if(s.g===o.g)s.hid=0});sel=[]}))}
+ if(o&&o.k==='b'){B('＋ hàng',C(()=>{o.d.push(o.d[0].map(()=>''));o.rh.push(o.rh[0])}));B('＋ cột',C(()=>{o.d.forEach(r=>r.push(''));o.cw.push(o.cw[0])}));
+  B('− hàng',C(()=>{if(o.d.length>1){o.d.pop();o.rh.pop()}}));B('− cột',C(()=>{if(o.d[0].length>1){o.d.forEach(r=>r.pop());o.cw.pop()}}));
+  B('✨ Đọc chữ/số trong ô',k=>readTbl(o,k));
+  if(o.rd&&o.rd.length)B('↩ Trả nét gốc',C(()=>{o.rd.forEach(k=>{const[r,c]=k.split(',').map(Number);if(o.d[r])o.d[r][c]=''});o.rd=[];cur.o.forEach(s=>{if(s.g===o.g)s.hid=0})}))}
+ if(o&&o.k==='i'){const z=f=>C(()=>{o.w*=f;o.h*=f});B('＋ Lớn',z(1.2));B('− Nhỏ',z(1/1.2))}
+ if(o&&o.k==='b'){const h=document.createElement('span');h.className='hint';h.style.flexBasis='100%';h.textContent='Chạm vào ô để gõ số hoặc công thức: =A1+B1 · =SUM(A1:A5) · =SUM(B:B) · =AVG(B:B) · =MAX · =MIN · =COUNT';a.appendChild(h)}
+ B('🗑 Xoá',C(()=>{const g=new Set(sel.map(z=>z.g).filter(Boolean)),r=cur.o.filter(z=>sel.includes(z)||(z.hid&&g.has(z.g)));cur.o=cur.o.filter(z=>!r.includes(z));undo.push(()=>cur.o.push(...r));sel=[]}))}
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tool=b.dataset.t;sync()});
+$('#un').onclick=()=>{const u=undo.pop();if(u){u();sel=[];draw();bar();touch()}};
+$('#fg').onclick=e=>{finger=finger==='cuộn'?'vẽ':'cuộn';e.currentTarget.textContent='Ngón tay: '+finger};
+$('#ex').onclick=()=>{const d=cur.o;cur.h+=1000;cv.height=cur.h;draw();touch()};
+$('#dn').onclick=e=>{const b=e.currentTarget;if(!b.dataset.s){b.dataset.s=1;b.textContent='Bấm lần nữa để xoá';b.classList.add('on');setTimeout(()=>{b.dataset.s='';b.textContent='Xoá trang';b.classList.remove('on')},3000);return}
+ b.dataset.s='';b.textContent='Xoá trang';b.classList.remove('on');if(db)store('readwrite').delete(cur.id);notes=notes.filter(n=>n!==cur);if(!notes.length)addNote(true);open(notes[0])};
+$('#tt').oninput=e=>{cur.title=e.target.value;touch()};
+/* ---- hình ảnh ---- */
+$('#im').onclick=()=>$('#fimg').click();
+$('#fimg').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const i=new Image();
+ i.onload=()=>{const s=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+  const w=Math.min(560,c.width),o={k:'i',src:c.toDataURL('image/jpeg',.85),x:80,y:wrap.scrollTop*(W/cv.clientWidth)+60,w,h:w*c.height/c.width};cur.o.unshift(o);undo.push(()=>{cur.o=cur.o.filter(z=>z!==o)});tool='sel';sel=[o];sync();draw();touch()};i.src=URL.createObjectURL(f)};
+/* ---- sao lưu ---- */
+async function dl(name,blob){const d=window.claude?await claude.use('downloads').catch(()=>null):null;if(d)return d.save({filename:name,data:blob});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+$('#bk').onclick=async()=>{try{await dl('thu-quan-cobi-'+new Date().toISOString().slice(0,10)+'.json',new Blob([JSON.stringify(notes)],{type:'application/json'}));toast('Đã xuất file sao lưu')}catch(e){toast('Chưa xuất được file')}};
+$('#rs').onclick=()=>$('#fjson').click();
+$('#fjson').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const arr=JSON.parse(await f.text());let n=0;for(const z of arr){if(!z.id||!Array.isArray(z.o))continue;const o=notes.find(y=>y.id===z.id);if(o)notes.splice(notes.indexOf(o),1);notes.push(z);if(db)store('readwrite').put(z);n++}open(notes[0]);toast('Đã khôi phục '+n+' trang')}catch(err){toast('File sao lưu không hợp lệ')}};
+$('#q').oninput=list;$('#new').onclick=()=>addNote();$('#menu').onclick=()=>$('#side').classList.toggle('open');
+$('#st').onclick=()=>{
+ const k=prompt('Khoá Claude API (để chuyển chữ viết tay chính xác hơn). Dán khoá vào đây; để trống = giữ nguyên; gõ xoa = xoá khoá.\nHiện tại: '+(LS('cobiKey')?'đã có khoá':'chưa có khoá, đang dùng bộ đọc miễn phí'),'');
+ if(k===null)return;if(k.trim()==='xoa')LS('cobiKey',''),toast('Đã xoá khoá');else if(k.trim())LS('cobiKey',k.trim()),toast('Đã lưu khoá trên máy này');
+ const g=prompt('Chữ viết tắt hay dùng, ngăn cách bằng dấu phẩy (ví dụ: BN = bệnh nhân, KH = khách hàng). Để trống nếu không cần:',LS('cobiGloss'));if(g!==null)LS('cobiGloss',g.trim())};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+init();
+</script>
+</body>
+</html>
